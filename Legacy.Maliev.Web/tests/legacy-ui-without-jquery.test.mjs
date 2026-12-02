@@ -225,11 +225,11 @@ test('quotation upload emits the controlled analytics event before native submis
 
 for (const row of [
     { name: 'native refusal', native: false, jquery: null, allowed: false, checks: ['native', 'report'] },
-    { name: 'ambient jQuery refusal does not replace native validation', native: true, jquery: false, allowed: true, checks: ['native'] },
-    { name: 'ambient jQuery success cannot admit native refusal', native: false, jquery: true, allowed: false, checks: ['native', 'report'] },
-    { name: 'native success ignores ambient jQuery', native: true, jquery: true, allowed: true, checks: ['native'] },
+    { name: 'available jQuery refusal prevents submission before native validation', native: true, jquery: false, allowed: false, checks: ['jquery'] },
+    { name: 'jQuery success cannot admit native refusal', native: false, jquery: true, allowed: false, checks: ['jquery', 'native', 'report'] },
+    { name: 'both validators succeed in original order', native: true, jquery: true, allowed: true, checks: ['jquery', 'native'] },
     { name: 'native-only success', native: true, jquery: null, allowed: true, checks: ['native'] },
-    { name: 'ambient jQuery success cannot replace absent native validation', native: null, jquery: true, allowed: false, checks: [] },
+    { name: 'jQuery-only success when native validation is absent', native: null, jquery: true, allowed: true, checks: ['jquery'] },
     { name: 'no validation mechanism', native: null, jquery: null, allowed: false, checks: [] },
 ]) {
     test(`native submit-once guard validates before locking: ${row.name}`, () => {
@@ -342,6 +342,143 @@ for (const mode of ['active fallback', 'retained callback', 'active upload delay
         assert.equal(probe.attributes.has('aria-busy'), false);
     });
 }
+
+for (const mode of ['active', 'retained']) {
+    test(`jQuery invalidation during token acquisition prevents ${mode} POST`, async () => {
+        const probe = createSubmissionProbe();
+        probe.form.dataset.recaptchaSiteKey = 'site-key';
+        let jqueryValid = true;
+        let releaseToken;
+        const token = new Promise(resolve => { releaseToken = resolve; });
+        const context = createBrowserContext(probe.document, {
+            grecaptcha: { enterprise: {
+                ready: callback => callback(),
+                execute: () => token,
+            } },
+        });
+        context.jQuery = form => {
+            assert.equal(form, probe.form);
+            return { valid: () => jqueryValid };
+        };
+        context.jQuery.fn = { valid() {} };
+        if (mode === 'retained') probe.document.querySelectorAll = () => [];
+        vm.runInContext(appSource, context);
+        if (mode === 'retained') {
+            context.GuardRecaptchaSubmit('source-form', 'source-submit', 'site-key', 'submit', '', null);
+        }
+        probe.listeners.get('submit')({ preventDefault() {} });
+        assert.equal(probe.form.dataset.recaptchaPending, 'true');
+        jqueryValid = false;
+        releaseToken('source-token');
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(probe.state.posts, 0);
+        assert.equal(probe.tokenInput.value, '');
+        assert.equal(probe.form.dataset.recaptchaPending, undefined);
+        assert.equal(probe.form.dataset.submitting, undefined);
+        assert.equal(probe.submit.disabled, false);
+    });
+}
+
+for (const mode of ['active', 'retained']) {
+    test(`throwing jQuery validator cannot submit before challenge: ${mode}`, () => {
+        const probe = createSubmissionProbe();
+        probe.form.dataset.recaptchaSiteKey = 'site-key';
+        let tokenRequests = 0;
+        const context = createBrowserContext(probe.document, {
+            grecaptcha: { enterprise: { ready: cb => cb(), execute: () => { tokenRequests++; } } },
+        });
+        context.jQuery = () => ({ valid: () => { throw new Error('validator fault'); } });
+        context.jQuery.fn = { valid() {} };
+        if (mode === 'retained') probe.document.querySelectorAll = () => [];
+        vm.runInContext(appSource, context);
+        if (mode === 'retained') context.GuardRecaptchaSubmit('source-form', 'source-submit', 'site-key', 'submit', '', null);
+        let prevented = false;
+        assert.doesNotThrow(() => probe.listeners.get('submit')({ preventDefault() { prevented = true; } }));
+        assert.equal(prevented, true);
+        assert.equal(tokenRequests, 0);
+        assert.equal(probe.state.posts, 0);
+    });
+
+    test(`throwing jQuery validator after token resets ${mode} form`, async () => {
+        const probe = createSubmissionProbe();
+        probe.form.dataset.recaptchaSiteKey = 'site-key';
+        let releaseToken;
+        let throwNow = false;
+        const token = new Promise(resolve => { releaseToken = resolve; });
+        const context = createBrowserContext(probe.document, {
+            grecaptcha: { enterprise: { ready: cb => cb(), execute: () => token } },
+        });
+        context.jQuery = () => ({ valid: () => { if (throwNow) throw new Error('validator fault'); return true; } });
+        context.jQuery.fn = { valid() {} };
+        if (mode === 'retained') probe.document.querySelectorAll = () => [];
+        vm.runInContext(appSource, context);
+        if (mode === 'retained') context.GuardRecaptchaSubmit('source-form', 'source-submit', 'site-key', 'submit', '', null);
+        probe.listeners.get('submit')({ preventDefault() {} });
+        throwNow = true;
+        releaseToken('source-token');
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(probe.state.posts, 0);
+        assert.equal(probe.tokenInput.value, '');
+        assert.equal(probe.form.dataset.recaptchaPending, undefined);
+        assert.equal(probe.submit.disabled, false);
+    });
+}
+
+for (const mode of ['active', 'retained']) {
+    test(`throwing jQuery validator lookup cannot submit before challenge: ${mode}`, () => {
+        const probe = createSubmissionProbe();
+        probe.form.dataset.recaptchaSiteKey = 'site-key';
+        let tokenRequests = 0;
+        const context = createBrowserContext(probe.document, {
+            grecaptcha: { enterprise: { ready: cb => cb(), execute: () => { tokenRequests++; } } },
+        });
+        context.jQuery = () => ({ valid: () => true });
+        Object.defineProperty(context.jQuery, 'fn', { get() { throw new Error('lookup fault'); } });
+        if (mode === 'retained') probe.document.querySelectorAll = () => [];
+        vm.runInContext(appSource, context);
+        if (mode === 'retained') context.GuardRecaptchaSubmit('source-form', 'source-submit', 'site-key', 'submit', '', null);
+        let prevented = false;
+        assert.doesNotThrow(() => probe.listeners.get('submit')({ preventDefault() { prevented = true; } }));
+        assert.equal(prevented, true);
+        assert.equal(tokenRequests, 0);
+        assert.equal(probe.state.posts, 0);
+    });
+}
+
+test('throwing jQuery validator during delayed upload resets form without POST', async () => {
+    const probe = createSubmissionProbe();
+    probe.form.dataset.recaptchaSiteKey = 'site-key';
+    probe.form.dataset.uploadAnalytics = 'true';
+    const originalQuery = probe.form.querySelector;
+    probe.form.querySelector = selector => {
+        if (selector === '[data-upload-files]') return { files: [{}] };
+        if (selector === '[data-upload-service]') return { value: 'custom_manufacturing' };
+        return originalQuery(selector);
+    };
+    probe.form.requestSubmit = () => probe.listeners.get('submit')({ preventDefault() {} });
+    let throwNow = false;
+    let releaseToken;
+    const token = new Promise(resolve => { releaseToken = resolve; });
+    const delayed = [];
+    const context = createBrowserContext(probe.document, {
+        grecaptcha: { enterprise: { ready: cb => cb(), execute: () => token } },
+        setTimeout: callback => delayed.push(callback),
+        malievAnalytics: { emit() {} },
+    });
+    context.jQuery = () => ({ valid: () => { if (throwNow) throw new Error('validator fault'); return true; } });
+    context.jQuery.fn = { valid() {} };
+    vm.runInContext(appSource, context);
+    probe.listeners.get('submit')({ preventDefault() {} });
+    releaseToken('source-token');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(delayed.length, 1);
+    throwNow = true;
+    assert.doesNotThrow(() => delayed[0]());
+    assert.equal(probe.state.posts, 0);
+    assert.equal(probe.tokenInput.value, '');
+    assert.equal(probe.form.dataset.recaptchaVerified, undefined);
+    assert.equal(probe.submit.disabled, false);
+});
 
 for (const order of ['automatic then explicit', 'explicit then automatic', 'repeated automatic']) {
     test(`native single-submit registration admits the first submit: ${order}`, () => {
