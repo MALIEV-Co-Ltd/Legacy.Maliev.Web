@@ -1,0 +1,190 @@
+{
+  "home": {
+    "images": [
+      {
+        "fileName": "home/th/focus-th-390.jpg",
+        "pixels": [
+          314,
+          135
+        ],
+        "sha256": "677bbf588f26e20d9a31836df119acfa83e40c699c869e4b1b7df9ef4e666c19"
+      },
+      {
+        "fileName": "home/en/directory-en-1440.jpg",
+        "pixels": [
+          1344,
+          607
+        ],
+        "sha256": "12772723f1a2bf76cb68171720b999e0922e25cbdaec61d0aea7ad16bdd54776"
+      },
+      {
+        "fileName": "home/th/directory-th-390.jpg",
+        "pixels": [
+          378,
+          639
+        ],
+        "sha256": "93f7dc1830480fdd84858cb07b43478e24aa8a46b3a19e6625f14d7b38a7365a"
+      },
+      {
+        "fileName": "home/en/focus-en-1440.jpg",
+        "pixels": [
+          682,
+          71
+        ],
+        "sha256": "70f6961e63254470029e8ace2251e199f55b29454038ef123b7d68a442f3c17b"
+      }
+    ],
+    "localSource": "b4090d4d3a33a2a978c6ce6e86606cac3723db71",
+    "localTree": "5a8122892c9b6cab33ea402a3d77e849439ba8b8",
+    "releaseDllSha256": "836253fc1aa4ffa08e0d5945d54537c237e02c95de6958317dfb2e46d9bdfe11",
+    "reportSha256": "7b4066073f78237caf75913e21426bdc1f9d66077f5d8a02fd96ffdc8fd46431"
+  },
+  "notice": {
+    "capturePatchSha256": "181bd19ff608675763dc9eac0b4c112179b5a739b018e182e6f9d766e3306c3e",
+    "capturedTree": "77a4e14462fcdfb96ec9dd7c9db3e1b0bda83f55",
+    "comparisonSha256": "bc27bfc8834a3059c6478bf139630f5066a2bdd0269a80b1f97f144cd453d5af",
+    "images": [
+      {
+        "fileName": "notice/en/created.jpg",
+        "pixels": [
+          1038,
+          55
+        ],
+        "sha256": "d3d1de2a605e707c16ef50432575f637ddb2e4ae5085d4f694e5e015a92464b2"
+      },
+      {
+        "fileName": "notice/en/cancelled.jpg",
+        "pixels": [
+          1038,
+          55
+        ],
+        "sha256": "3ea76afc704fd4cc3ca63d1ed25125932792794accb27d46c3f9de4e25b00172"
+      },
+      {
+        "fileName": "notice/en/declined.jpg",
+        "pixels": [
+          1038,
+          55
+        ],
+        "sha256": "8283b0aaf918e564505677973fd2d8cee3795371771922a70fd2c32413db428f"
+      }
+    ],
+    "localProductSource": "d0e82f927409a447f096de702c15840e2673d1dc",
+    "releaseDllSha256": "8cabd3a9c1adea9127056048c4051e4bba4cfbf4431cdd9eb1878080bb6c0d59",
+    "summaries": [
+      {
+        "language": "en",
+        "renderer": "active",
+        "sha256": "45950bced9acfef8824d94bd8efb8911f91cc141b105b19c099a095117ea1f43",
+        "width": 1440
+      },
+      {
+        "language": "th",
+        "renderer": "active",
+        "sha256": "280a903a1839655907400e753128b04501e1c026a242c5e9029b8be594f40352",
+        "width": 390
+      },
+      {
+        "language": "en",
+        "renderer": "rollback",
+        "sha256": "0efe64fcc6a15655de6949e45ab0869c2a4a195dac7fc4bd33bb78a49db74e47",
+        "width": 1440
+      },
+      {
+        "language": "th",
+        "renderer": "rollback",
+        "sha256": "c3e00dd942bbc6deb753e36a3fe0918a719e3730858839f9e4bf3db490e7d1f6",
+        "width": 390
+      }
+    ]
+  },
+  "tables": {
+    "capturePatchSha256": "6e714f01b55c8668b30d7fdede70f2f07d21841b4d7f80a231726c1b9b7c22a7",
+    "capturedTree": "16b1deb525ac62b0b3ebc148646d41b1422f4ab9",
+    "images": [
+      {
+        "fileName": "tables/en/cancelled-first.jpg",
+        "pixels": [
+          999,
+          121
+        ],
+        "sha256": "2843b9e4454c531173ebc1f479a029cab3fefa0a4598dfa0209b12d3e10b1682"
+      },
+      {
+        "fileName": "tables/en/declined-first.jpg",
+        "pixels": [
+          999,
+          121
+        ],
+        "sha256": "0245571953ef5bd9375de756fe2ce2e00804105ed9f9b811d59b85af54e8842c"
+      },
+      {
+        "fileName": "tables/th/cancelled-first.jpg",
+        "pixels": [
+          340,
+          121
+        ],
+        "sha256": "bb1f5637ab98687d76d38810eb7a6c6515ff03c49cc37c5ac5db89e03b5a2f7c"
+      },
+      {
+        "fileName": "tables/th/cancelled-last.jpg",
+        "pixels": [
+          340,
+          121
+        ],
+        "sha256": "9c035a01722ae14549bf2e28fa1b6474aaaf361a0baf69d6cfeaa6f432f9a925"
+      },
+      {
+        "fileName": "tables/th/declined-first.jpg",
+        "pixels": [
+          340,
+          121
+        ],
+        "sha256": "1535d5a46fde6ee22a7ef859f33f059256216982183fb0f83e07870c1fc1c7a6"
+      },
+      {
+        "fileName": "tables/th/declined-last.jpg",
+        "pixels": [
+          340,
+          121
+        ],
+        "sha256": "8aafd574f184321af6dad306a990d85464db8416b692cddd867295b43543c864"
+      }
+    ],
+    "localProductSource": "7a610ac85218b00124d38c2379e16fc2320a0f4e",
+    "releaseDllSha256": "2d1d6ae59e9d2964e90fd4fc0ab61ae73a88eaa18110d86740a21d969a6f242f",
+    "separateTouchRun": {
+      "base": "1e3db1740cae017209db73d999ae3e658a4181e6",
+      "otherPatchSha256": "124f65116e0736ee591f0fe72073906ff48165794df2dbe70c3e1e90c678bd43",
+      "releaseDllSha256": "65d5b213018c8b46f94708e1ff25876ce57b7318df254da5ec5e7256089d2ecd",
+      "reportSha256": "8159d800796ca1f2781c05b4e5cac5b4a63a7ca208a55e9a8cd69a48256c408f",
+      "tablePatchSha256": "d946cfbe15ef81f26e3e917da8ce7f7795de2b502968054939b7e00d9cee37e7"
+    },
+    "summaries": [
+      {
+        "language": "en",
+        "renderer": "active",
+        "sha256": "45950bced9acfef8824d94bd8efb8911f91cc141b105b19c099a095117ea1f43",
+        "width": 1440
+      },
+      {
+        "language": "th",
+        "renderer": "active",
+        "sha256": "cf708cc1df346be7b536b7614b814e83e05318b70d9665365e4ad541c3087470",
+        "width": 390
+      },
+      {
+        "language": "en",
+        "renderer": "rollback",
+        "sha256": "0efe64fcc6a15655de6949e45ab0869c2a4a195dac7fc4bd33bb78a49db74e47",
+        "width": 1440
+      },
+      {
+        "language": "th",
+        "renderer": "rollback",
+        "sha256": "c3e00dd942bbc6deb753e36a3fe0918a719e3730858839f9e4bf3db490e7d1f6",
+        "width": 390
+      }
+    ]
+  }
+}
