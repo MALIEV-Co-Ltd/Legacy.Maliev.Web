@@ -15,6 +15,11 @@ PREFIX = 'Legacy.Maliev.Web.Tests.MemberCompanyCatalogPersistenceTests.CompanyUp
 HELPER_REVISION = '0098851dc8d35a22b73b656a16a43b3123add841'
 HELPER_SHA256 = 'b4336266db369ff8d4f3dee4266a1163b25537da9d67572b8ac16adb8bfa7299'
 
+WEB_DEFAULTS_REVISION = 'abfd1a32cd6b4e96cd7657eb662d90f0d3dd9de0'
+HTTP_RESILIENCE_REVISION = '25f07afa51034e37b334210642d7dc5f191c142d'
+FIXTURE_CONTRACTS_REVISION = '78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7'
+IDENTITY_FIXTURE_DEFAULTS_REVISION = 'd35b8507cbe6fb330779a92cba7f4680458dff24'
+
 def require(value, message):
     if not value:
         raise ValueError(message)
@@ -55,8 +60,8 @@ def receipt(value, culture, candidate):
         require(value[flag] is True, 'Actual proof flag missing: '+flag)
     policy = value['runtimeRetryPolicy']
     require(isinstance(policy,dict) and set(policy) == {'clientName','runtimeDefaultsRevision','handlerCount','pipelineOptions','pipelineOrderFromPinnedSource','runtimePackageSourceRevision','confirmedFromActualHandlerChain'}, 'Exact runtime retry evidence required')
-    require(policy['clientName'] == 'catalog' and policy['runtimeDefaultsRevision'] == '3c790ba6414b2a539f24aabb6948549ffd81a86b', 'Original named client/runtime source required')
-    require(type(policy['handlerCount']) is int and policy['handlerCount'] == 2 and policy['runtimePackageSourceRevision'] == '02107c65bab30aad9e35b5133ed643eaa77bccd8', 'Two actual retry handlers and original package source required')
+    require(policy['clientName'] == 'catalog' and policy['runtimeDefaultsRevision'] == WEB_DEFAULTS_REVISION, 'Exact named client/runtime source required')
+    require(type(policy['handlerCount']) is int and policy['handlerCount'] == 2 and policy['runtimePackageSourceRevision'] == HTTP_RESILIENCE_REVISION, 'Two actual retry handlers and exact package source required')
     require(policy['pipelineOrderFromPinnedSource'] == ['-standard','catalog-standard'], 'Explicit pinned-source pipeline order required')
     pipeline_options = policy['pipelineOptions']
     require(isinstance(pipeline_options,list) and len(pipeline_options) == 2, 'Two separate actual pipeline option entries required')
@@ -132,12 +137,48 @@ def cleanup(value):
     require(all(original.get(k) == v for k,v in {'configuredImage':'postgres:18-alpine','envelopeValid':True,'initEnabled':True,'memoryBytes':536870912,'swapBytes':536870912,'nanoCpus':1000000000,'tmpfs':'/var/lib/postgresql:rw,size=268435456','loopbackPorts':True,'persistentData':False}.items()), 'Original PG resource envelope required')
     return {key:value[key] for key in ['owner','run','expiresUtc','released','retained','readerFailureRejected','expired','expiryFailure','hosts']} | {'children':[ {key:row[key] for key in ['dispatched','identityCaptured','exitVerified','readersClosed','released']} for row in value['children']], 'backends':[{key:backend[key] for key in sorted(backend_keys)}]}
 
+def dependency_revision(root, directory, expected):
+    path = root / directory
+    require((path/'.git').is_dir(), 'Missing isolated dependency checkout: '+directory)
+    revision = subprocess.check_output(['git', '-C', str(path), 'rev-parse', 'HEAD'], text=True).strip()
+    require(revision == expected, 'Unexpected dependency checkout: '+directory)
+    # Untracked files can enter SDK compile globs. Keep ignored build outputs out of the receipt.
+    changes = subprocess.check_output(['git', '-C', str(path), 'status', '--porcelain=v1',
+                                       '--untracked-files=all', '--ignore-submodules=none'])
+    require(not changes, 'Modified dependency checkout: '+directory)
+    return revision
+
+def dependency_revisions(root):
+    # Distinguish the Web runtime from each historical service fixture and its own runtime.
+    selections = [
+        ('Legacy.Maliev.ServiceDefaults', 'ServiceDefaults', WEB_DEFAULTS_REVISION),
+        ('Legacy.Maliev.CompatibilityContracts', 'CompatibilityContracts', 'fe17b8cea8ace3eef5434f8b29c9038f5c975613'),
+        ('billing-catalog/catalog', 'CatalogService', '3f426723743570a6c20d2c014499445abb0774e1'),
+        ('profile-producer', 'CustomerService', '1637dae7ce7fc839d1431ac7f807729a907e48a3'),
+        ('member-auth-indexing/auth', 'AuthService', 'db6c03d6023aca6738c90c1b6fd052304beb2859'),
+        ('profile-auth', 'AuthService', '2741178794f859c2d884e72c4371361cf9f9484b'),
+    ]
+    for runtime, defaults in [
+        ('billing-catalog/runtime', '1190b6358befd4b5c4ad0a16252cbf4055926557'),
+        ('profile-producer-runtime', '1b9d7f5f2979b00e7e8601b49bc5ce61e3672eac'),
+        ('member-auth-indexing/runtime', IDENTITY_FIXTURE_DEFAULTS_REVISION),
+        ('profile-auth-runtime', IDENTITY_FIXTURE_DEFAULTS_REVISION),
+    ]:
+        selections.append((runtime+'/Legacy.Maliev.ServiceDefaults', 'ServiceDefaults', defaults))
+        selections.append((runtime+'/Legacy.Maliev.CompatibilityContracts', 'CompatibilityContracts', FIXTURE_CONTRACTS_REVISION))
+
+    revisions = []
+    for directory, name, expected in selections:
+        revision = dependency_revision(root, directory, expected)
+        revisions.append({'path':directory, 'repository':'MALIEV-Co-Ltd/Legacy.Maliev.'+name, 'revision':revision})
+    return revisions
+
 def main():
     candidate = os.environ.get('MALIEV_COMPANY_CANDIDATE_HEAD','')
     require(re.fullmatch('[0-9a-f]{40}',candidate), 'Exact candidate required')
     require(subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == candidate, 'Executed checkout must equal candidate')
     helper_digest = helper_source(Path('Legacy.Maliev.Web.Tests/BillingProofLifetime.cs'))
-    source = Path('acceptance/MemberCompanyCatalogPersistence/Tests/bin/Release/net10.0/TestResults/member-company')
+    source = Path('acceptance/MemberCompanyCatalogPersistence/Tests/bin/Release/net11.0/TestResults/member-company')
     output = Path('member-company-retained'); output.mkdir(exist_ok=True)
     native = list(Path('member-company-test-results').glob('*.trx'))
     require(len(native) == 1, 'One native company TRX required')
@@ -169,17 +210,10 @@ def main():
     sources = {str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in Path('acceptance/MemberCompanyCatalogPersistence').rglob('*') if p.is_file() and not any(x in p.parts for x in ['bin','obj','__pycache__'])}
     sources['.github/workflows/member-company-catalog-persistence.yml'] = hashlib.sha256(Path('.github/workflows/member-company-catalog-persistence.yml').read_bytes()).hexdigest()
     sources['Legacy.Maliev.Web.Tests/BillingProofLifetime.cs'] = helper_digest
-    # Public immutable source revisions; these are repository identities, never credential material.
-    service_git_revisions = [
-        {'repository':'MALIEV-Co-Ltd/Legacy.Maliev.CatalogService',
-         'revision':'3f426723743570a6c20d2c014499445abb0774e1'},
-        {'repository':'MALIEV-Co-Ltd/Legacy.Maliev.CustomerService',
-         'revision':'dc090542c02d675f54c3be59e33654dc24ecca9e'},
-        {'repository':'MALIEV-Co-Ltd/Legacy.Maliev.AuthService',
-         'revision':'51afbbd6e2829382a3431338abedccf339de33b1'},
-        {'repository':'MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults',
-         'revision':'7edcd961024868513fd5f373cab3dcb261197f77'},
-    ]
+    for script in ['prepare-billing-catalog-proof.ps1', 'prepare-member-auth-indexing-proof.ps1', 'prepare-profile-producer-boundary.ps1']:
+        path = Path('scripts') / script
+        sources[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+    service_git_revisions = dependency_revisions(Path('.dependencies'))
     (output/'source-provenance.json').write_text(json.dumps({'candidateHead':candidate,'sourceSha256':sources,'lifetimeHelperRevision':HELPER_REVISION,'rawCleanupSha256':raw_cleanup_hashes,'publicServiceGitRevisions':service_git_revisions,'sharedAuthorityLifecycleQualified':False,'wholeAppHostQualified':False,'genuineIamEnrollmentQualified':False,'liveProviderQualified':False},indent=2)+'\n')
     print('Accepted exactly two isolated company UPDATE native cases, original PG cleanup and bounded synthetic upstream observations')
 

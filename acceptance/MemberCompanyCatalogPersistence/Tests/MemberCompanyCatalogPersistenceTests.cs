@@ -333,7 +333,11 @@ public sealed class MemberCompanyCatalogPersistenceTests(MemberAuthorityFixture 
 internal sealed class CatalogRetryObservation : IHttpMessageHandlerBuilderFilter
 {
     private readonly object gate = new();
-    private readonly List<(string Name, int Count, int OuterMaxRetries, int InnerMaxRetries, string PackageRevision)> samples = [];
+    private readonly List<(string Name, int Count, int OuterMaxRetries, int InnerMaxRetries, string DefaultsRevision, string PackageRevision)> samples = [];
+
+    private static string SourceRevision(Assembly assembly) =>
+        assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+', 2).ElementAtOrDefault(1) ?? string.Empty;
+
     public Action<HttpMessageHandlerBuilder> Configure(Action<HttpMessageHandlerBuilder> next) => builder =>
     {
         next(builder);
@@ -344,9 +348,9 @@ internal sealed class CatalogRetryObservation : IHttpMessageHandlerBuilderFilter
         var options = builder.Services.GetRequiredService<IOptionsMonitor<HttpStandardResilienceOptions>>();
         var outerMaxRetries = options.Get("-standard").Retry.MaxRetryAttempts;
         var innerMaxRetries = options.Get("catalog-standard").Retry.MaxRetryAttempts;
-        var version = typeof(ResilienceHandler).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
-        var packageRevision = version?.Split('+').ElementAtOrDefault(1) ?? string.Empty;
-        lock (gate) samples.Add((builder.Name, count, outerMaxRetries, innerMaxRetries, packageRevision));
+        var defaultsRevision = SourceRevision(typeof(Microsoft.Extensions.Hosting.PrivateFailureObservationExtensions).Assembly);
+        var packageRevision = SourceRevision(typeof(ResilienceHandler).Assembly);
+        lock (gate) samples.Add((builder.Name, count, outerMaxRetries, innerMaxRetries, defaultsRevision, packageRevision));
     };
     internal object Receipt()
     {
@@ -356,12 +360,13 @@ internal sealed class CatalogRetryObservation : IHttpMessageHandlerBuilderFilter
             var first = samples[0];
             Assert.All(samples, sample => Assert.Equal(first, sample));
             var confirmed = first.Name == "catalog" && first.Count == 2 && first.OuterMaxRetries == 3 && first.InnerMaxRetries == 3
-                && first.PackageRevision == "02107c65bab30aad9e35b5133ed643eaa77bccd8";
+                && first.DefaultsRevision == "abfd1a32cd6b4e96cd7657eb662d90f0d3dd9de0"
+                && first.PackageRevision == "25f07afa51034e37b334210642d7dc5f191c142d";
             Assert.True(confirmed, "Actual named retry chain/options/source differ from reviewed bound; no receipt accepted.");
             return new
             {
                 clientName = first.Name,
-                runtimeDefaultsRevision = "3c790ba6414b2a539f24aabb6948549ffd81a86b",
+                runtimeDefaultsRevision = first.DefaultsRevision,
                 handlerCount = first.Count,
                 pipelineOptions = new[]
                 {
