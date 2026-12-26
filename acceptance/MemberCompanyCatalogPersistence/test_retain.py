@@ -4,12 +4,12 @@ import tempfile
 import subprocess
 import unittest
 from pathlib import Path
-from retain import PREFIX, NS, rows, receipt, cleanup, original_run, helper_source, HELPER_SHA256, HELPER_REVISION
+from retain import dependency_revision, PREFIX, NS, rows, receipt, cleanup, original_run, helper_source, HELPER_SHA256, HELPER_REVISION
 import xml.etree.ElementTree as ET
 
 class RejectionControls(unittest.TestCase):
     def valid(self):
-        return {'surface':'member-company-update','culture':'en','width':1280,'candidateHead':'a'*40,'companyId':1,'selectedCompany':'Synthetic Company Limited','selectedTaxId':'0123456789012','catalogStatus':200,'saveStatus':302,'readbackStatus':200,'companyReadbackStatus':200,'reloadVerified':True,'contactsAndAddressIdentitiesPreserved':True,'manualRegistrarPreserved':True,'deniedLookupStatus':403,'deniedWriteStatus':403,'deniedWriteUnchanged':True,'unavailableStatus':503,'rateLimitedStatus':429,'manualFallbackEditable':True,'syntheticUpstreamOnly':True,'fixtureNullEmailRejectedStatus':400,'fixturePreparedStatus':204,'preparedFixtureEmailPreserved':True,'runtimeRetryPolicy':{'clientName':'catalog','runtimeDefaultsRevision':'3c790ba6414b2a539f24aabb6948549ffd81a86b','handlerCount':2,'pipelineOptions':[{'optionsKey':'-standard','maxRetryAttempts':3},{'optionsKey':'catalog-standard','maxRetryAttempts':3}],'pipelineOrderFromPinnedSource':['-standard','catalog-standard'],'runtimePackageSourceRevision':'02107c65bab30aad9e35b5133ed643eaa77bccd8','confirmedFromActualHandlerChain':True},'browserRequests':[{'query':prefix+' en','language':'en','count':1} for prefix in ['Synthetic','Unavailable','RateLimited']],'observations':[{'logicalUri':'https://data.creden.co/sapi/search/get_suggestion','physicalLoopback':True,'method':'POST','typeSearch':'prefix','query':prefix+' en','language':'en','status':status} for prefix,status in [('Synthetic',200),('Unavailable',503),('RateLimited',429)]]}
+        return {'surface':'member-company-update','culture':'en','width':1280,'candidateHead':'a'*40,'companyId':1,'selectedCompany':'Synthetic Company Limited','selectedTaxId':'0123456789012','catalogStatus':200,'saveStatus':302,'readbackStatus':200,'companyReadbackStatus':200,'reloadVerified':True,'contactsAndAddressIdentitiesPreserved':True,'manualRegistrarPreserved':True,'deniedLookupStatus':403,'deniedWriteStatus':403,'deniedWriteUnchanged':True,'unavailableStatus':503,'rateLimitedStatus':429,'manualFallbackEditable':True,'syntheticUpstreamOnly':True,'fixtureNullEmailRejectedStatus':400,'fixturePreparedStatus':204,'preparedFixtureEmailPreserved':True,'runtimeRetryPolicy':{'clientName':'catalog','runtimeDefaultsRevision':'abfd1a32cd6b4e96cd7657eb662d90f0d3dd9de0','handlerCount':2,'pipelineOptions':[{'optionsKey':'-standard','maxRetryAttempts':3},{'optionsKey':'catalog-standard','maxRetryAttempts':3}],'pipelineOrderFromPinnedSource':['-standard','catalog-standard'],'runtimePackageSourceRevision':'25f07afa51034e37b334210642d7dc5f191c142d','confirmedFromActualHandlerChain':True},'browserRequests':[{'query':prefix+' en','language':'en','count':1} for prefix in ['Synthetic','Unavailable','RateLimited']],'observations':[{'logicalUri':'https://data.creden.co/sapi/search/get_suggestion','physicalLoopback':True,'method':'POST','typeSearch':'prefix','query':prefix+' en','language':'en','status':status} for prefix,status in [('Synthetic',200),('Unavailable',503),('RateLimited',429)]]}
     def test_accept_control_metadata_only(self):
         self.assertEqual(receipt(self.valid(),'en','a'*40)['companyId'],1)
     def test_reject_foreign_candidate(self):
@@ -89,8 +89,39 @@ class RejectionControls(unittest.TestCase):
         value=self.valid();value['browserRequests'].pop()
         with self.assertRaises(ValueError):receipt(value,'en','a'*40)
     def test_reject_wrong_runtime_source_pin(self):
-        value=self.valid();value['runtimeRetryPolicy']['runtimeDefaultsRevision']='f'*40
-        with self.assertRaises(ValueError):receipt(value,'en','a'*40)
+        for key, revision in [
+            ('runtimeDefaultsRevision','f'*40),
+            ('runtimeDefaultsRevision','3c790ba6414b2a539f24aabb6948549ffd81a86b'),
+            ('runtimePackageSourceRevision','02107c65bab30aad9e35b5133ed643eaa77bccd8'),
+        ]:
+            with self.subTest(key=key, revision=revision):
+                value=self.valid();value['runtimeRetryPolicy'][key]=revision
+                with self.assertRaises(ValueError):receipt(value,'en','a'*40)
+    def test_dependency_revision_requires_clean_pinned_sources(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            repo = root/'service'
+            repo.mkdir()
+            git = ['git','-C',str(repo)]
+            subprocess.run(git+['init','-q'],check=True)
+            (repo/'Service.cs').write_text('class Service {}')
+            (repo/'.gitignore').write_text('bin/\nobj/\n')
+            subprocess.run(git+['add','Service.cs','.gitignore'],check=True)
+            subprocess.run(git+['-c','user.name=Fixture','-c','user.email=fixture@example.test',
+                                 'commit','-q','-m','Synthetic source'],check=True)
+            expected = subprocess.check_output(git+['rev-parse','HEAD'],text=True).strip()
+            (repo/'obj').mkdir()
+            (repo/'obj'/'compiler-output').touch()
+            self.assertEqual(dependency_revision(root,'service',expected),expected)
+            with self.assertRaises(ValueError):dependency_revision(root,'service','f'*40)
+            (repo/'Extra.cs').write_text('class Extra {}')
+            with self.assertRaises(ValueError):dependency_revision(root,'service',expected)
+            (repo/'Extra.cs').unlink()
+            (repo/'Service.cs').write_text('class Changed {}')
+            with self.assertRaises(ValueError):dependency_revision(root,'service',expected)
+            subprocess.run(git+['add','Service.cs'],check=True)
+            with self.assertRaises(ValueError):dependency_revision(root,'service',expected)
+
     def test_reject_unknown_runtime_metadata(self):
         value=self.valid();value['runtimeRetryPolicy']['unapproved']='anything'
         with self.assertRaises(ValueError):receipt(value,'en','a'*40)

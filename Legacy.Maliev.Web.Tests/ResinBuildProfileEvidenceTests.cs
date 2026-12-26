@@ -28,10 +28,10 @@ namespace Legacy.Maliev.Web.Tests
             decimal normalCycle = profile.NormalExposureSeconds.GetValueOrDefault()
                 + (profile.LiftDistanceMm.GetValueOrDefault() / profile.LiftSpeedMmPerSecond.GetValueOrDefault())
                 + (profile.RetractDistanceMm.GetValueOrDefault() / profile.RetractSpeedMmPerSecond.GetValueOrDefault());
-            Assert.Equal(Convert.ToDecimal(PricingCatalog.ResinPerLayerSeconds), normalCycle);
-            Assert.Equal(
-                Convert.ToDecimal(PricingCatalog.ResinBottomLayerExtraSeconds),
-                profile.BottomExposureSeconds.GetValueOrDefault() - profile.NormalExposureSeconds.GetValueOrDefault());
+            Assert.Equal(13.5m, normalCycle);
+            Assert.Equal(13.5d, PricingCatalog.ResinPerLayerSeconds);
+            Assert.Equal(30.2m, profile.BottomExposureSeconds.GetValueOrDefault() - profile.NormalExposureSeconds.GetValueOrDefault());
+            Assert.Equal(30.2d, PricingCatalog.ResinBottomLayerExtraSeconds);
         }
 
         [Fact]

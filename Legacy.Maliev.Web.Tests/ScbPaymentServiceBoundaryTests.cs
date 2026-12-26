@@ -381,7 +381,7 @@ public sealed class ScbPaymentServiceBoundaryTests(ScbPaymentAccountingFixture f
             foreach (var (relative, name, pin) in new[]
             {
                 ("producer", "Legacy.Maliev.AccountingService", "ae0826156b06c34476e95de8c53dfccfcf5a5972"),
-                ("runtime/Legacy.Maliev.ServiceDefaults", "Legacy.Maliev.ServiceDefaults", "8f4f5f27b226ffe406c4c79b1903742e8c2e7dd3"),
+                ("runtime/Legacy.Maliev.ServiceDefaults", "Legacy.Maliev.ServiceDefaults", "3fb1989f87c807f530c22182bfc0029bcd160fc3"),
                 ("runtime/Legacy.Maliev.CompatibilityContracts", "Legacy.Maliev.CompatibilityContracts", "78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7"),
             })
             {

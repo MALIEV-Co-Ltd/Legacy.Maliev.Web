@@ -19,11 +19,11 @@ function Checkout([string] $Repository, [string] $Directory, [string] $Sha) {
     if ((& git -C $path status --porcelain) -or (& git -C $path rev-parse HEAD) -ne $Sha) { throw 'Refusing foreign or dirty private dependency.' }
     return $path
 }
-$auth = Checkout 'Legacy.Maliev.AuthService' 'auth' '51afbbd6e2829382a3431338abedccf339de33b1'
+$auth = Checkout 'Legacy.Maliev.AuthService' 'auth' 'db6c03d6023aca6738c90c1b6fd052304beb2859'
 $runtime = Join-Path $boundary 'runtime'
-$null = Checkout 'Legacy.Maliev.ServiceDefaults' 'runtime/Legacy.Maliev.ServiceDefaults' '5c5f9479313710fa576f83d3b396442997a2fcf4'
+$null = Checkout 'Legacy.Maliev.ServiceDefaults' 'runtime/Legacy.Maliev.ServiceDefaults' 'd35b8507cbe6fb330779a92cba7f4680458dff24'
 $null = Checkout 'Legacy.Maliev.CompatibilityContracts' 'runtime/Legacy.Maliev.CompatibilityContracts' '78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7'
-$seed = Join-Path $boundary 'seed-51afbbd-v3'
+$seed = Join-Path $boundary 'seed-db6c03d-v3'
 $project = @'
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><TreatWarningsAsErrors>true</TreatWarningsAsErrors></PropertyGroup>

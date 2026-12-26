@@ -38,10 +38,10 @@ function Pinned-Checkout([string] $Repository, [string] $Directory, [string] $Sh
 }
 
 $customer = Pinned-Checkout 'Legacy.Maliev.CustomerService' 'profile-producer' '1637dae7ce7fc839d1431ac7f807729a907e48a3'
-$auth = Pinned-Checkout 'Legacy.Maliev.AuthService' 'profile-auth' '82c8d63dd08677a7f8ccd107c05dd6c9badbfd79'
-$null = Pinned-Checkout 'Legacy.Maliev.ServiceDefaults' 'profile-producer-runtime/Legacy.Maliev.ServiceDefaults' '086760fa0aae976a799dbcda1960d5c0981248cb'
+$auth = Pinned-Checkout 'Legacy.Maliev.AuthService' 'profile-auth' '2741178794f859c2d884e72c4371361cf9f9484b'
+$null = Pinned-Checkout 'Legacy.Maliev.ServiceDefaults' 'profile-producer-runtime/Legacy.Maliev.ServiceDefaults' '1b9d7f5f2979b00e7e8601b49bc5ce61e3672eac'
 $null = Pinned-Checkout 'Legacy.Maliev.CompatibilityContracts' 'profile-producer-runtime/Legacy.Maliev.CompatibilityContracts' '78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7'
-$null = Pinned-Checkout 'Legacy.Maliev.ServiceDefaults' 'profile-auth-runtime/Legacy.Maliev.ServiceDefaults' '5c5f9479313710fa576f83d3b396442997a2fcf4'
+$null = Pinned-Checkout 'Legacy.Maliev.ServiceDefaults' 'profile-auth-runtime/Legacy.Maliev.ServiceDefaults' 'd35b8507cbe6fb330779a92cba7f4680458dff24'
 $null = Pinned-Checkout 'Legacy.Maliev.CompatibilityContracts' 'profile-auth-runtime/Legacy.Maliev.CompatibilityContracts' '78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7'
 
 # Distinct producer outputs preserve each service's exact-CI dependency runtime.
@@ -58,7 +58,7 @@ Invoke-Checked dotnet @('build', (Join-Path $root 'tools/profile-auth-seed/Profi
 Invoke-Checked dotnet @('build', (Join-Path $root 'tools/cnc-lease-probe/CncLeaseProbe.csproj'), '-c', 'Release', '--nologo', '-warnaserror')
 
 $outputs = @{
-    MALIEV_CNC_LEASE_PROBE_DLL = Join-Path $root 'tools/cnc-lease-probe/bin/Release/net10.0/CncLeaseProbe.dll'
+    MALIEV_CNC_LEASE_PROBE_DLL = Join-Path $root 'tools/cnc-lease-probe/bin/Release/net11.0/CncLeaseProbe.dll'
     MALIEV_PROFILE_PRODUCER_DLL = Join-Path $customer 'Legacy.Maliev.CustomerService.Api/bin/Release/net10.0/Legacy.Maliev.CustomerService.Api.dll'
     MALIEV_PROFILE_SEED_DLL = Join-Path $root 'tools/profile-contract-seed/bin/Release/net10.0/Maliev.ProfileContractSeed.dll'
     MALIEV_PROFILE_AUTH_DLL = Join-Path $auth 'Legacy.Maliev.AuthService.Api/bin/Release/net10.0/Legacy.Maliev.AuthService.Api.dll'
