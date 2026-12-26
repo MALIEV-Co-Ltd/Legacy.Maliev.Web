@@ -1,0 +1,286 @@
+{
+  "service-pages": {
+    "localCandidate": "6329fd6d4ae1793a859f4d2d4aa7891c2c7fb599",
+    "candidateTree": "9caf31f8531782b02544796848d05c32d14f81d1",
+    "screenshots": [
+      {
+        "file": "3d-design-en-1440.jpg",
+        "width": 1440,
+        "height": 828,
+        "bytes": 88958,
+        "sha256": "7f6c1bf54aab1908aeb49164713807e655bd3df8e7dba012a345353913cfe611"
+      },
+      {
+        "file": "3d-design-th-375.jpg",
+        "width": 375,
+        "height": 1108,
+        "bytes": 56905,
+        "sha256": "e89eb7e867b2462528a2885ac21381ccc16ce7c7e694ae5a626efafc55bb17be"
+      },
+      {
+        "file": "3d-printing-en-1440.jpg",
+        "width": 1440,
+        "height": 828,
+        "bytes": 119409,
+        "sha256": "7b55d10eb8001fe710b6e4104c7dc15203f57bc6a8ea3635b8f446d66b16f8ad"
+      },
+      {
+        "file": "3d-printing-th-375.jpg",
+        "width": 375,
+        "height": 1401,
+        "bytes": 75715,
+        "sha256": "b014d921bcde6b4feecd492505f305c43bb342095211ffffcf7ba3f5cceddf9a"
+      },
+      {
+        "file": "3d-scanning-en-1440.jpg",
+        "width": 1440,
+        "height": 828,
+        "bytes": 127405,
+        "sha256": "08d649901a801bdc4a384b7d16106031705b588fa3e91618dc8ad56ba581e87c"
+      },
+      {
+        "file": "3d-scanning-th-375.jpg",
+        "width": 375,
+        "height": 1308,
+        "bytes": 78504,
+        "sha256": "e9d4521dedabdb6e2db326777cc7470df41814f9f9c9acc887a8c80e0dfd111c"
+      },
+      {
+        "file": "cnc-machining-en-1440.jpg",
+        "width": 1440,
+        "height": 828,
+        "bytes": 104797,
+        "sha256": "8a40c4d9510b2598e143b968726e87621c72c2844fdd8e926fc5dce5fd0bb7cd"
+      },
+      {
+        "file": "cnc-machining-th-375.jpg",
+        "width": 375,
+        "height": 1205,
+        "bytes": 63178,
+        "sha256": "bca909cd946bbb404038b11262f6c884f8f0bd90fa2a09eba00d5a7c235f507d"
+      },
+      {
+        "file": "custom-manufacturing-en-1440.jpg",
+        "width": 1440,
+        "height": 828,
+        "bytes": 105653,
+        "sha256": "f1fe37d0ae3648d08a4246bde6e7001ee6706209a0057ae2dba370beb0f844ee"
+      },
+      {
+        "file": "custom-manufacturing-th-375.jpg",
+        "width": 375,
+        "height": 1065,
+        "bytes": 57166,
+        "sha256": "35037114de24795791ba0b7b349115e3c4b4fcef29cdcb48058ae1dc3c43bd41"
+      },
+      {
+        "file": "finishing-and-color-en-1440.jpg",
+        "width": 1440,
+        "height": 828,
+        "bytes": 61681,
+        "sha256": "347b6c1f70bd8b47ccbd523d0ed9d51580f33dcd7407ef5f8f28748b0e573676"
+      },
+      {
+        "file": "finishing-and-color-th-375.jpg",
+        "width": 375,
+        "height": 671,
+        "bytes": 33872,
+        "sha256": "14e9b37e2c0d279da2df5c6081af4b316c0672ebd00adf25972c9f2d0b83186d"
+      },
+      {
+        "file": "low-volume-injection-molding-en-1440.jpg",
+        "width": 1440,
+        "height": 828,
+        "bytes": 94926,
+        "sha256": "fa34e5782ec5811a9f338fe0cb4b92a6b9aca0a164576f76a1ea68fa19f51d7c"
+      },
+      {
+        "file": "low-volume-injection-molding-th-375.jpg",
+        "width": 375,
+        "height": 1025,
+        "bytes": 51265,
+        "sha256": "02a6767cfa610ba8b0e1f4afabe6016c165897151d4155acd8e9e96a346d14ed"
+      },
+      {
+        "file": "silicone-casting-en-1440.jpg",
+        "width": 1440,
+        "height": 828,
+        "bytes": 83997,
+        "sha256": "000c39ba62c315ddc1793db4abbd7a9a42212463d0f6efaf0b51116a4106acff"
+      },
+      {
+        "file": "silicone-casting-th-375.jpg",
+        "width": 375,
+        "height": 1194,
+        "bytes": 54893,
+        "sha256": "3efbb5c3a7d4fcf2b52d42aaaa82c85cf53cfc6c293da8c92bd4e9f7d252e340"
+      }
+    ]
+  },
+  "consent": {
+    "localCandidate": "7965331b2cd40bdbaee13a74ff067fb76d77adad",
+    "candidateTree": "de2dabac9dd3ec98df2051ed89ca0fd698eafdf1",
+    "screenshots": [
+      {
+        "file": "en-1440.jpg",
+        "width": 1440,
+        "height": 900,
+        "bytes": 122860,
+        "sha256": "084dd3a3d31bd2e8007e91ad193f79e78764d19a02bebe3ed2244c0b399f6bc8"
+      },
+      {
+        "file": "en-320.jpg",
+        "width": 320,
+        "height": 568,
+        "bytes": 34742,
+        "sha256": "9ad09d718d29389c5ea00d2f59d52499506bf42d0f4a9fdcf8195fbb122dc981"
+      },
+      {
+        "file": "en-360.jpg",
+        "width": 360,
+        "height": 640,
+        "bytes": 40523,
+        "sha256": "b7ec55d2d8d1b41f0c6fdd40d57ba469c33c784540299cfa0dc9e5c540f8abe9"
+      },
+      {
+        "file": "en-375.jpg",
+        "width": 375,
+        "height": 667,
+        "bytes": 45032,
+        "sha256": "fbbad813a37bd237bfc5d79645004e2d9a41e77af1f8d68d165aa2282869fd41"
+      },
+      {
+        "file": "en-390.jpg",
+        "width": 390,
+        "height": 844,
+        "bytes": 50927,
+        "sha256": "f9e521d844e3d49b4916c4e5b64b992dc05c90a6c88a4d0c01c21040371341fb"
+      },
+      {
+        "file": "en-667.jpg",
+        "width": 667,
+        "height": 375,
+        "bytes": 33991,
+        "sha256": "d711c80dc21e0ab87d4c66978769b4460f45d4c6112e764ffc5915544d5f450f"
+      },
+      {
+        "file": "en-768.jpg",
+        "width": 768,
+        "height": 1024,
+        "bytes": 90176,
+        "sha256": "7ef4dbee998435559a7d06d4774495dd2b8c12131cbcac71782dc7ad00acbfdf"
+      },
+      {
+        "file": "th-1440.jpg",
+        "width": 1440,
+        "height": 900,
+        "bytes": 126873,
+        "sha256": "e548a7f4868e072df718e00b4b8ac248cca6c6a9315163abbe7405ff8ed375e1"
+      },
+      {
+        "file": "th-320.jpg",
+        "width": 320,
+        "height": 568,
+        "bytes": 37903,
+        "sha256": "b4fb7e48cae7dfb2f5dee3dbce50358d8f04bfcb08888ed8f7df6d554bd333c8"
+      },
+      {
+        "file": "th-360.jpg",
+        "width": 360,
+        "height": 640,
+        "bytes": 43538,
+        "sha256": "9aee1b6b79893007cb6de83da31723fa0c5288a6260d0d7cd7492eb295e070c8"
+      },
+      {
+        "file": "th-375.jpg",
+        "width": 375,
+        "height": 667,
+        "bytes": 48313,
+        "sha256": "7d5db55c25069b431279aecdd4c2efad67b604a7b5957d45159f3dbb0813fc86"
+      },
+      {
+        "file": "th-390.jpg",
+        "width": 390,
+        "height": 844,
+        "bytes": 55406,
+        "sha256": "b202bebd622993866693a77f8b127c1cfa6cf16dc0899341ea665c85ee1be0e3"
+      },
+      {
+        "file": "th-667.jpg",
+        "width": 667,
+        "height": 375,
+        "bytes": 38841,
+        "sha256": "259447ae8df42070ca37a6346b81f74d65895c0f51f5396d7b2f6143dd2c8b34"
+      },
+      {
+        "file": "th-768.jpg",
+        "width": 768,
+        "height": 1024,
+        "bytes": 87866,
+        "sha256": "7560623b89fec03030b69d26387e77b249ce3d179e9bdd500a0fde8f9f25f8b3"
+      }
+    ]
+  },
+  "routes": {
+    "localCandidate": "2df8eed6e6ec04d6ef2a6a81a3bccf0370301114",
+    "candidateTree": "58f7032040799f3c4dfafc0513239a73e8991a48",
+    "screenshots": [
+      {
+        "file": "career-index-en-1440.jpg",
+        "width": 1440,
+        "height": 900,
+        "bytes": 109632,
+        "sha256": "5e7a5ec5f1ddb260210231ba64e2e65f36a4fe861e59e12ca366ed015be60091"
+      },
+      {
+        "file": "career-index-th-375.jpg",
+        "width": 375,
+        "height": 667,
+        "bytes": 45157,
+        "sha256": "c855b92542d777eb01a86f8ca15ba548e4477f0328a630216005f2dfa42840d0"
+      },
+      {
+        "file": "login-en-1440.jpg",
+        "width": 1440,
+        "height": 900,
+        "bytes": 64617,
+        "sha256": "2c2ee000ef480ebc6506876c33158936c1cb0fad4d487deb63702d385df44cbf"
+      },
+      {
+        "file": "login-th-375.jpg",
+        "width": 375,
+        "height": 667,
+        "bytes": 26530,
+        "sha256": "2811cf2a6bb48d1369a5d7594c9603b56fbca91e091c0c0276bcfcea32b81309"
+      },
+      {
+        "file": "services-index-en-1440.jpg",
+        "width": 1440,
+        "height": 900,
+        "bytes": 129586,
+        "sha256": "b6c3d65c6cd6f88138f581f75657488b8eda059959f4db3d6fb3da7f89ec06d4"
+      },
+      {
+        "file": "services-index-th-375.jpg",
+        "width": 375,
+        "height": 667,
+        "bytes": 43248,
+        "sha256": "3fdf370c76eb71e7d64b4943abb9288b9a03d0534dca036fc209fcf82695c5ae"
+      },
+      {
+        "file": "signup-en-1440.jpg",
+        "width": 1440,
+        "height": 900,
+        "bytes": 100341,
+        "sha256": "b2140a16d4e587278ad2386f7ead96aaabfcd72bfa0f6a719104fc867fce8ddb"
+      },
+      {
+        "file": "signup-th-375.jpg",
+        "width": 375,
+        "height": 667,
+        "bytes": 42052,
+        "sha256": "d90436bec25c068c102ada73df5bede2e711762d98fa0b12c4472093840936c9"
+      }
+    ]
+  }
+}
