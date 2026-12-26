@@ -1,0 +1,63 @@
+{
+  "inquiries": {
+    "localSource": "267ad88b2e79ded221f58e2fb3c1646d45fcb482",
+    "localTree": "a8c9919bead36218474a5e58b623d7daa605353a",
+    "releaseDllSha256": "79cb03ec126b83562fc5b6a2163c7f6c9ef05e818babe4004f5df0d86d15dcdb",
+    "scenarios": 10,
+    "images": {
+      "inquiries/active/contact-en-1440.jpg": "216a72c3d4bb7c3b1fbfe1feacf323e4bef5d39287a226309611df1dec87ef3b",
+      "inquiries/active/contact-th-390.jpg": "aaee3736363137147045793e8e5f1ea8c61e1beab86d4426273404fc08176d47",
+      "inquiries/active/quotation-en-1440.jpg": "db693f4033e0812d6a43c1feab8c6d505c8e5d3368656b203cc6507ce91adf0d",
+      "inquiries/active/quotation-th-390.jpg": "5eab386427c1b72438b17d12d8a6b9120cb515333281169165450dc061fb1317",
+      "inquiries/rejected/quotation-en-1440.jpg": "80e30fd9a8a8c93dcfdd5a24d83f5d18e817aeccd5b8b3d39cf6efb7a6a637fd",
+      "inquiries/rejected/quotation-th-390.jpg": "5863c346237d09ab17b71352ff93d9bc87e0b61d7b6887479735270a16157f60"
+    },
+    "reportDigests": {
+      "active": "a51ad0e7dc26401ab363da4602ca8ad623c1b94e0b3e6555d827b3cfb7c4b19b",
+      "rejected": "6621b7d236e2c7307c903c66a15123d4917e94a005103c166c257db982c1904c",
+      "rollback": "632ae3a68d8eeae97063d829ae8abfdd2277d9217986bc5589118c0f6728ca58"
+    }
+  },
+  "accounts": {
+    "localSource": "1cff50fa2865a1009ec3822b1816788c2739f47c",
+    "localTree": "8ca0d22565f86a1882a144e721dc96d0acb1c5dc",
+    "releaseDllSha256": "94ad10609682b1a40941c70b67df51acb014e1d19fc9bb6dad87599f3538f9ce",
+    "scenarios": 28,
+    "images": {
+      "accounts/active-en/change-en-1440.jpg": "4d8ca278a877df2a948e29446b2a6d481eb742a23ddf2fd4748b1cc380d3af44",
+      "accounts/active-en/confirmation-en-1440.jpg": "da5575123e4d782a00a62f7d4ab37143cb05ab7b91e0bf7c7ffa8f7de8e67f57",
+      "accounts/active-en/recovery-en-1440.jpg": "69589151b73832defeaf7c99367d6d112d6112f1d12074a2379f7f15de83553c",
+      "accounts/active-en/signup-en-1440.jpg": "8b53cf8193191485c2606d28a27bbe5b4949e97d59487c28a43e4d78188f7d34",
+      "accounts/active-th/change-th-390.jpg": "b50830e6444ae3719c767afc2fd8c08d5ee8d61ddd1ca2b06723d63e6fb65f11",
+      "accounts/active-th/confirmation-th-390.jpg": "19fb610fa8664570cf0176e64bf5ebb06dc3abd0cea0dbd77a3720b329cc723d",
+      "accounts/active-th/recovery-th-390.jpg": "593acf3426f887300e6f6c9ff9f44bf796da89c10efc6ed5db6ef35072fba19e",
+      "accounts/active-th/signup-th-390.jpg": "f68cc10a95ad353abe4d66a16935ea783d16e33750ed8eb6baa7b8df68dfcbbe"
+    },
+    "reportDigests": {
+      "active-en": "26c78c5b36e13bf965e79f62a727fc1b7041d0f9f8033ebc712c0a0d8ba7eb13",
+      "active-th": "2ab7559ea5d0de37a2696b25d2c34ee098730bb363b94ef1d509a8da77a60d32",
+      "active-undelivered-en": "b37a7889d6d43dcca559814a9edae934b9e4217c9fa043c64f86e168bcd3b1e2",
+      "active-undelivered-th": "d9700eb46ce88489f5a3bf7cce7d1c8825a3214a5885458af6ba67412aff0239",
+      "rollback-en": "911affdd18a41a6bd358dc6e02d5d09194d08f1bd304c881db7eff1750d710c4",
+      "rollback-th": "ef1b5c0199a48be71e07ee3b862d553a0c1f8e65b7a1d486272ea30bd366815e",
+      "rollback-undelivered-en": "7230c1616fcf2d359b3b3f7f62786d5f0764b4ba2ffcf4a602812413ffa204d9",
+      "rollback-undelivered-th": "012d26792fb6884bebd62cc3d6e5af0538f04ce98206c973304f6e60203d2ba8"
+    }
+  },
+  "incomplete": {
+    "localSource": "1cff50fa2865a1009ec3822b1816788c2739f47c",
+    "localTree": "8ca0d22565f86a1882a144e721dc96d0acb1c5dc",
+    "releaseDllSha256": "94ad10609682b1a40941c70b67df51acb014e1d19fc9bb6dad87599f3538f9ce",
+    "scenarios": 24,
+    "images": {
+      "incomplete/active-en/recovery-en-1440.jpg": "fd80378bc981096104ebe5f900f3b060b6a1ede982753be20efcd3817facb8c3",
+      "incomplete/active-th/recovery-th-390.jpg": "11da6bb79b23a40c9e67252295b087f79ca7c9ef4de0a85bc2a700ce9809726c"
+    },
+    "reportDigests": {
+      "active-en": "b3aac82f1ff8396a59aa24f747c76722ffe55a9152a92d858923fd1323d39435",
+      "active-th": "a0e0a2b985678db1561c3b32b2a407f9ea94505b99e55c60a4a8be4af004ca0a",
+      "rollback-en": "f47bc6325ee965affb61910616117146a63975b864f018d33511bd8dbbc1e2f6",
+      "rollback-th": "b9a527c21ddcd1e11d870b734a3db286740283ec0f4133075d99db06da14cb2a"
+    }
+  }
+}
