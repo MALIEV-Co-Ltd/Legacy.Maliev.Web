@@ -84,19 +84,20 @@ def check_published_faults(output, receipt):
     source = Path(DOCKERFILE).read_text(encoding='utf-8')
     receipt['rejections'] = {}
     for name in PUBLISH_FAULTS:
-        # Export to a private path, never the daemon. A nonzero exit alone is
-        # insufficient evidence: identify the verifier failure and check output.
+        # The hosted Docker driver supports a root filesystem tar, not a
+        # Docker image archive. Use no load/tag or image-only flags. Require
+        # the precise validator diagnostic and no output or success metadata.
         with tempfile.TemporaryDirectory(dir=output.parent) as directory:
             archive = Path(directory) / 'output.tar'
-            image_id = Path(directory) / 'output.id'
+            metadata = Path(directory) / 'result.json'
             log_path = output / ('reject-' + name + '.log')
             with log_path.open('x', encoding='utf-8') as log:
                 result = subprocess.run(
-                    ['docker', 'build', '--progress=plain', '--file', '-', '--iidfile', str(image_id),
-                     '--output', 'type=docker,dest=' + str(archive), '.'],
+                    ['docker', 'build', '--progress=plain', '--file', '-', '--metadata-file', str(metadata),
+                     '--output', 'type=tar,dest=' + str(archive), '.'],
                     input=damaged_dockerfile(source, name), text=True, stdout=log,
                     stderr=subprocess.STDOUT, timeout=300)
-            produced = image_id.exists() or (archive.exists() and archive.stat().st_size > 0)
+            produced = metadata.exists() or (archive.exists() and archive.stat().st_size > 0)
             receipt['rejections'][name] = require_rejection(
                 name, result.returncode, log_path.read_text(encoding='utf-8'), produced)
 
