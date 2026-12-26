@@ -12,10 +12,16 @@ namespace Legacy.Maliev.Web.Tests
     /// <summary>Freezes the approved Service Pricing workbook calculation sequence.</summary>
     public sealed class AdditiveOrderCostCalculatorTests
     {
+        // InlineData cannot carry decimal literals. Keep the workbook values exact through test discovery.
+        public static TheoryData<int, decimal, decimal, decimal, decimal, decimal, decimal, decimal> PerUnitFloorExamples => new()
+        {
+            { 1, 500m, 498m, 50m, 627.90m, 43.95m, 675m, 631.05m },
+            { 2, 1000m, 996m, 100m, 1194.91m, 83.64m, 1280m, 1196.36m },
+            { 5, 2500m, 2490m, 250m, 2895.94m, 202.72m, 3100m, 2897.28m },
+        };
+
         [Theory]
-        [InlineData(1, 500, 498, 50, 627.90, 43.95, 675, 631.05)]
-        [InlineData(2, 1000, 996, 100, 1194.91, 83.64, 1280, 1196.36)]
-        [InlineData(5, 2500, 2490, 250, 2895.94, 202.72, 3100, 2897.28)]
+        [MemberData(nameof(PerUnitFloorExamples))]
         public void Calculate_PerUnitFloor_PrecedesAllCommercialStages(
             int quantity, decimal manufacturing, decimal adjustment, decimal reserve,
             decimal exVat, decimal vat, decimal gross, decimal commercial)

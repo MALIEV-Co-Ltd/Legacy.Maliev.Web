@@ -117,7 +117,9 @@ public sealed partial class InstantQuotationWallThicknessRealUploadBrowserTests
             Assert.Equal(subtotal, order.ItemsSubtotalThb);
             Assert.Equal(Convert.ToDecimal(quote.ItemsSubtotal), subtotal);
             Assert.Equal(Convert.ToDecimal(quote.Parts.Sum(line => line.Subtotal)), subtotal);
-            Assert.Equal(Convert.ToDecimal(quote.FinalOrderPrice), order.FinalOrderPriceThb);
+            // Compare exact satang in the protected order and the corresponding double in the display DTO.
+            Assert.Equal(1754.80m, order.FinalOrderPriceThb);
+            Assert.Equal(Convert.ToDouble(order.FinalOrderPriceThb), quote.FinalOrderPrice);
             Assert.True(order.FinalOrderPriceThb > subtotal);
             Assert.Equal(authorization.LineTickets.Select(AdditiveQuoteTicketService.DigestTicket),
                 order.LineTicketDigests);
