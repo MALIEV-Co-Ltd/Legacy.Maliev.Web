@@ -72,6 +72,34 @@ class Guards(unittest.TestCase):
         self.assertTrue((path.parents[1] / fixture).is_file())
         self.assertTrue(any(fnmatch.fnmatchcase(fixture, pattern) for pattern in patterns))
 
+    def test_each_post_publish_failure_requires_its_own_validator_diagnostic(self):
+        for name, reason in [('manifest', 'invalid-manifest'), ('short-font', 'invalid-woff2-header'),
+                             ('empty-script', 'missing-or-empty-asset')]:
+            with self.subTest(name=name):
+                diagnostic = '#31 0.091 [release-assets] FAILED: ' + reason + '\n'
+                rejection = packaged.require_rejection(name, 1, diagnostic, False)
+                self.assertEqual(reason, rejection['validatorError'])
+                self.assertFalse(rejection['imageProduced'])
+                for status, text, created in ((1, 'network error', False), (0, diagnostic, False),
+                                              (1, diagnostic, True), (1, diagnostic * 2, False),
+                                              (1, diagnostic.replace(reason, 'inspection-incomplete'), False)):
+                    with self.assertRaises(ValueError):
+                        packaged.require_rejection(name, status, text, created)
+
+    def test_damaged_inputs_only_change_the_completed_publish_payload(self):
+        source = (path.parents[1] / packaged.DOCKERFILE).read_text()
+        for fault in packaged.PUBLISH_FAULTS:
+            damaged = packaged.damaged_dockerfile(source, fault)
+            self.assertLess(damaged.index('RUN dotnet publish'), damaged.index('set -- /app/wwwroot/dist/'))
+            self.assertLess(damaged.index('set -- /app/wwwroot/dist/'), damaged.index(' AS verified'))
+            self.assertEqual(source, ''.join(line for line in damaged.splitlines(keepends=True)
+                                              if 'set -- /app/wwwroot/dist/' not in line))
+
+    def test_release_validator_changes_require_fresh_actual_image_proof(self):
+        import yaml
+        events = yaml.safe_load((path.parents[1] / '.github/workflows/web-packaged-image.yml').read_text())[True]
+        self.assertIn('Legacy.Maliev.Web/verify-release-assets.mjs', events['pull_request']['paths'])
+
     def test_scratch_missing_revision_and_not_applicable_receipts_refused(self):
         for receipt in ({}, {'status': 'not-applicable'},
                         {'status': 'accepted', 'sourceRevision': 'b' * 40}):

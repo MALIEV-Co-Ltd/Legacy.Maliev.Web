@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 import urllib.request
 
 PRODUCER = '7a449b36fe5f4f7b9e436d2c6063321480aa4a3f'
@@ -48,6 +49,58 @@ def accepted_receipt(payload, head):
     return payload
 
 
+# Each fault runs after dotnet publish in an isolated BuildKit layer. The
+# checkout, normal build and independently pinned publisher remain unchanged.
+PUBLISH_FAULTS = {
+    "manifest": ("asset-manifest.json", "printf '{}'", "invalid-manifest"),
+    "empty-script": ("app.min.js", ":", "missing-or-empty-asset"),
+    "short-font": ("assets/fa-solid-900-*.woff2", "printf wOF2", "invalid-woff2-header"),
+}
+
+
+def damaged_dockerfile(original, name):
+    asset, command, _ = PUBLISH_FAULTS[name]
+    marker = 'FROM --platform=$BUILDPLATFORM docker.io/library/node:'
+    if original.count(marker) != 1:
+        raise ValueError('Expected one immutable validator source.')
+    build, remaining = original.split(marker)
+    if ('RUN dotnet publish ' not in build or 'COPY --from=build /app/ /app/' not in remaining
+            or 'COPY --from=verified --chown=$APP_UID:$APP_UID /app .' not in remaining):
+        raise ValueError('Published payload is not bound to the verification stage.')
+    injection = (f'RUN --network=none set -eu; set -- /app/wwwroot/dist/{asset}; '
+                 f'test "$#" -eq 1; test -s "$1"; {command} > "$1"\n')
+    return build + injection + marker + remaining
+
+
+def require_rejection(name, status, log, output_created):
+    expected = PUBLISH_FAULTS[name][2]
+    failures = re.findall(r'^#\d+\s+[0-9.]+\s+\[release-assets\] FAILED: ([a-z0-9-]+)\s*$', log, re.M)
+    if status == 0 or output_created or failures != [expected] or '[release-assets] Validated ' in log:
+        raise ValueError('Missing specific no-image rejection for ' + name)
+    return {'validatorError': expected, 'buildExitCode': status, 'imageProduced': False}
+
+
+def check_published_faults(output, receipt):
+    source = Path(DOCKERFILE).read_text(encoding='utf-8')
+    receipt['rejections'] = {}
+    for name in PUBLISH_FAULTS:
+        # Export to a private path, never the daemon. A nonzero exit alone is
+        # insufficient evidence: identify the verifier failure and check output.
+        with tempfile.TemporaryDirectory(dir=output.parent) as directory:
+            archive = Path(directory) / 'output.tar'
+            image_id = Path(directory) / 'output.id'
+            log_path = output / ('reject-' + name + '.log')
+            with log_path.open('x', encoding='utf-8') as log:
+                result = subprocess.run(
+                    ['docker', 'build', '--progress=plain', '--file', '-', '--iidfile', str(image_id),
+                     '--output', 'type=docker,dest=' + str(archive), '.'],
+                    input=damaged_dockerfile(source, name), text=True, stdout=log,
+                    stderr=subprocess.STDOUT, timeout=300)
+            produced = image_id.exists() or (archive.exists() and archive.stat().st_size > 0)
+            receipt['rejections'][name] = require_rejection(
+                name, result.returncode, log_path.read_text(encoding='utf-8'), produced)
+
+
 def main():
     head = require_hosted(os.environ)
     actual = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
@@ -83,6 +136,8 @@ def main():
         receipt['buildErrorDiagnostics'] = len(re.findall(r'\berror [A-Z]+\d+\s*:', text))
         if result.returncode or receipt['buildWarningDiagnostics'] or receipt['buildErrorDiagnostics']:
             raise ValueError('Actual Web image build failed or emitted compiler warnings/errors.')
+        if not re.search(r'^#\d+\s+[0-9.]+\s+\[release-assets\] Validated [1-9][0-9]* outputs and [1-9][0-9]* font files\s*$', text, re.M):
+            raise ValueError('Missing validation of the published Web payload.')
         environment = dict(os.environ, CALLER_REPOSITORY=REPOSITORY, SOURCE_DOCKERFILE=DOCKERFILE,
                            BUILT_IMAGE=image, EXPECTED_SOURCE_REVISION=head)
         result = subprocess.run([sys.executable, str(gate)], env=environment,
@@ -91,7 +146,9 @@ def main():
         if result.returncode:
             raise ValueError('Accepted producer rejected the actual Web image.')
         gate_receipt = accepted_receipt(json.loads(result.stdout), head)
-        receipt.update(actualFullWebImageAccepted=True, gate=gate_receipt)
+        receipt['gate'] = gate_receipt
+        check_published_faults(output, receipt)
+        receipt['actualFullWebImageAccepted'] = True
         print(json.dumps(receipt, sort_keys=True))
     finally:
         (output / 'native-receipt.json').write_text(json.dumps(receipt, indent=2), encoding='utf-8')
