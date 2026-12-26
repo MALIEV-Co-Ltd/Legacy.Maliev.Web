@@ -21,7 +21,7 @@ function Checkout([string] $Repository, [string] $Directory, [string] $Sha) {
 }
 $catalog = Checkout 'Legacy.Maliev.CatalogService' 'catalog' '3f426723743570a6c20d2c014499445abb0774e1'
 $runtime = Join-Path $boundary 'runtime'
-$null = Checkout 'Legacy.Maliev.ServiceDefaults' 'runtime/Legacy.Maliev.ServiceDefaults' '7edcd961024868513fd5f373cab3dcb261197f77'
+$null = Checkout 'Legacy.Maliev.ServiceDefaults' 'runtime/Legacy.Maliev.ServiceDefaults' '1190b6358befd4b5c4ad0a16252cbf4055926557'
 $null = Checkout 'Legacy.Maliev.CompatibilityContracts' 'runtime/Legacy.Maliev.CompatibilityContracts' '78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7'
 Checked dotnet @('build', (Join-Path $catalog 'Legacy.Maliev.CatalogService.Api/Legacy.Maliev.CatalogService.Api.csproj'), '-c', 'Release', '--nologo', '-p:GITHUB_ACTIONS=false', '-p:UseLocalMalievDependencies=true', "-p:MalievWorkspaceRoot=$runtime")
 $binary = Join-Path $catalog 'Legacy.Maliev.CatalogService.Api/bin/Release/net10.0/Legacy.Maliev.CatalogService.Api.dll'

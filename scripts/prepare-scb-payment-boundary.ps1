@@ -42,7 +42,7 @@ function Pinned-Checkout([string] $Repository, [string] $RelativePath, [string] 
 }
 
 $producer = Pinned-Checkout 'Legacy.Maliev.AccountingService' 'producer' 'ae0826156b06c34476e95de8c53dfccfcf5a5972'
-$null = Pinned-Checkout 'Legacy.Maliev.ServiceDefaults' 'runtime/Legacy.Maliev.ServiceDefaults' '8f4f5f27b226ffe406c4c79b1903742e8c2e7dd3'
+$null = Pinned-Checkout 'Legacy.Maliev.ServiceDefaults' 'runtime/Legacy.Maliev.ServiceDefaults' '3fb1989f87c807f530c22182bfc0029bcd160fc3'
 $null = Pinned-Checkout 'Legacy.Maliev.CompatibilityContracts' 'runtime/Legacy.Maliev.CompatibilityContracts' '78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7'
 $runtime = Join-Path $dependencies 'runtime'
 if (!$VerifyOnly) {

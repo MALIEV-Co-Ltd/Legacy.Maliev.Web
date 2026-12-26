@@ -1,3 +1,5 @@
+using System.Reflection;
+
 namespace Legacy.Maliev.Web.Tests;
 
 public sealed class LegacyServiceDefaultsIdentityContractTests
@@ -5,7 +7,9 @@ public sealed class LegacyServiceDefaultsIdentityContractTests
     // The joined financial proof is deliberately a frozen, independently pinned graph.
     private const string JoinedProofServiceDefaultsCommit = "c9f21151639f1911c780f2084dd2d757b4fb3e73";
 
-    private const string RuntimeServiceDefaultsCommit = "173d63218d9142b34075bca87f5c6d933bcbdfb6";
+    private const string RuntimeServiceDefaultsCommit = "abfd1a32cd6b4e96cd7657eb662d90f0d3dd9de0";
+
+    private const string RuntimeContractsCommit = "fe17b8cea8ace3eef5434f8b29c9038f5c975613";
 
     private const string SharedWebPackageVersion = "10.0.14";
     private const string EfPackageVersion = "10.0.15";
@@ -24,8 +28,11 @@ public sealed class LegacyServiceDefaultsIdentityContractTests
         var infrastructure = File.ReadAllText(Path.Combine(root, "Legacy.Maliev.Web.Infrastructure", "Legacy.Maliev.Web.Infrastructure.csproj"));
         Assert.Contains("Legacy.Maliev.ServiceDefaults\\src\\Legacy.Maliev.ServiceDefaults\\Legacy.Maliev.ServiceDefaults.csproj", infrastructure, StringComparison.Ordinal);
         Assert.DoesNotContain("PackageReference Include=\"Legacy.Maliev.ServiceDefaults\"", infrastructure, StringComparison.Ordinal);
-        Assert.Equal("Legacy.Maliev.ServiceDefaults",
-            typeof(Microsoft.Extensions.Hosting.PrivateFailureObservationExtensions).Assembly.GetName().Name);
+        var defaults = typeof(Microsoft.Extensions.Hosting.PrivateFailureObservationExtensions).Assembly;
+        Assert.Equal("Legacy.Maliev.ServiceDefaults", defaults.GetName().Name);
+        var version = defaults.GetCustomAttribute<AssemblyInformationalVersionAttribute>();
+        Assert.NotNull(version);
+        Assert.EndsWith($"+{RuntimeServiceDefaultsCommit}", version.InformationalVersion, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -39,6 +46,7 @@ public sealed class LegacyServiceDefaultsIdentityContractTests
         Assert.Contains($"checkout {RuntimeServiceDefaultsCommit}", dockerfile, StringComparison.Ordinal);
         Assert.Contains("github.com/MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts.git", dockerfile, StringComparison.Ordinal);
         Assert.Contains("/dependencies/Legacy.Maliev.CompatibilityContracts", dockerfile, StringComparison.Ordinal);
+        Assert.Contains($"checkout {RuntimeContractsCommit}", dockerfile, StringComparison.Ordinal);
         Assert.DoesNotContain("Maliev.Aspire", dockerfile, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("Maliev.MessagingContracts", dockerfile, StringComparison.OrdinalIgnoreCase);
     }
@@ -47,15 +55,18 @@ public sealed class LegacyServiceDefaultsIdentityContractTests
     public void WebBuildWorkflow_UsesLegacySharedDependencies()
     {
         var root = FindRepositoryRoot();
-        var workflow = File.ReadAllText(Path.Combine(root, ".github", "workflows", "_build-and-test.yml"));
-
-        Assert.Contains("repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults", workflow, StringComparison.Ordinal);
-        Assert.Contains("path: .dependencies/Legacy.Maliev.ServiceDefaults", workflow, StringComparison.Ordinal);
-        Assert.Contains($"ref: {RuntimeServiceDefaultsCommit}", workflow, StringComparison.Ordinal);
-        Assert.Contains("repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts", workflow, StringComparison.Ordinal);
-        Assert.Contains("path: .dependencies/Legacy.Maliev.CompatibilityContracts", workflow, StringComparison.Ordinal);
-        Assert.DoesNotContain("MALIEV-Co-Ltd/Maliev.Aspire", workflow, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("MALIEV-Co-Ltd/Maliev.MessagingContracts", workflow, StringComparison.OrdinalIgnoreCase);
+        foreach (var name in new[] { "_build-and-test.yml", "billing-persistence.yml", "member-company-catalog-persistence.yml", "shipping-persistence.yml" })
+        {
+            var workflow = File.ReadAllText(Path.Combine(root, ".github", "workflows", name)).ReplaceLineEndings("\n");
+            Assert.Contains("repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults\n" +
+                $"          ref: {RuntimeServiceDefaultsCommit}\n" +
+                "          path: .dependencies/Legacy.Maliev.ServiceDefaults", workflow, StringComparison.Ordinal);
+            Assert.Contains("repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts\n" +
+                $"          ref: {RuntimeContractsCommit}\n" +
+                "          path: .dependencies/Legacy.Maliev.CompatibilityContracts", workflow, StringComparison.Ordinal);
+            Assert.DoesNotContain("MALIEV-Co-Ltd/Maliev.Aspire", workflow, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("MALIEV-Co-Ltd/Maliev.MessagingContracts", workflow, StringComparison.OrdinalIgnoreCase);
+        }
     }
 
     [Fact]
