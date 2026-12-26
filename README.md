@@ -4,7 +4,7 @@ Public clean-history migration of the MALIEV website from the private `maliev-we
 
 ## Architecture
 
-- `Legacy.Maliev.Web` — .NET 11 Blazor Web App and same-origin backend-for-frontend. Public and read-only account routes use static SSR; narrowly scoped Razor POST handlers retain authoritative server-side writes, antiforgery, and rollback compatibility.
+- `Legacy.Maliev.Web` — .NET 11 Blazor Web App and same-origin backend-for-frontend. Public and member GET routes use static SSR. The 3D instant quotation loads the Blazor runtime only for its interactive server components. Razor Pages still handle selected GETs, server-side writes, antiforgery and fallback rendering.
 - `Legacy.Maliev.Web.Application` — browser-facing contracts and service endpoint options.
 - `Legacy.Maliev.Web.Infrastructure` — resilient typed HTTP clients for independently deployed legacy services.
 - `Legacy.Maliev.Web.Tests` — route, security, SEO, analytics, auth, and architecture compatibility gates.
@@ -55,32 +55,49 @@ rest. Production fails closed if Redis or this certificate material is missing.
 
 ## Local validation
 
-The repository is designed to run under `Legacy.Maliev.AppHost`, which reflects the existing GKE service topology without provisioning cloud resources.
+Use the .NET 11.0.100 SDK for Web and Node.js 24 for the locked browser modules. The [build workflow](.github/workflows/_build-and-test.yml) also installs .NET 8.0.x for the original Career materialization tests and .NET 10.0.x for isolated service fixtures. The billing, shipping and member-company workflows select 10.0.404 alongside 11.0.100. Keep their .NET 10 outputs separate from Web's `net11.0` output.
+
+Start in this repository with clean sibling checkouts at the exact Web revisions below. Set `MalievWorkspaceRoot` to their parent directory. Alternatively, use the workflow's `.dependencies` directory with those same two checkouts. Run these focused checks from PowerShell.
 
 ```powershell
-dotnet restore .\Legacy.Maliev.Web.slnx -p:MalievWorkspaceRoot=B:\maliev
-dotnet build .\Legacy.Maliev.Web.slnx -c Release --no-restore -p:MalievWorkspaceRoot=B:\maliev
-dotnet test .\Legacy.Maliev.Web.slnx -c Release --no-build -p:MalievWorkspaceRoot=B:\maliev
+$env:MalievWorkspaceRoot = (Resolve-Path ..).Path
+$tests = './Legacy.Maliev.Web.Tests/Legacy.Maliev.Web.Tests.csproj'
+npm --prefix ./Legacy.Maliev.Web run ci
+git diff --exit-code HEAD -- Legacy.Maliev.Web/wwwroot/dist Legacy.Maliev.Web/wwwroot/src/vendor/three
+dotnet restore ./Legacy.Maliev.Web.slnx
+dotnet build $tests -c Release --no-restore -warnaserror
+dotnet test $tests -c Release --no-build --no-restore --filter 'FullyQualifiedName~LegacyServiceDefaultsIdentityContractTests|FullyQualifiedName~ThaiLookupRetryPolicyTests|FullyQualifiedName~AdditiveOrderCostCalculatorTests|FullyQualifiedName~ResinBuildProfileEvidenceTests|FullyQualifiedName~AdditiveQuoteTicketServiceTests'
+dotnet list ./Legacy.Maliev.Web.slnx package --vulnerable --include-transitive --no-restore
+dotnet list ./tools/additive-benchmark/Maliev.AdditiveBenchmark.csproj package --vulnerable --include-transitive --no-restore
 ```
+
+Building the test project in Release also builds the referenced service defaults and benchmark. For browser tests, install Chromium with the generated `Legacy.Maliev.Web.Tests/bin/Release/net11.0/playwright.ps1` script. Use only approved loopback fixtures. The full workflow prepares its pinned producers and disposable test services before the complete suite, coverage gate and artifact checks. The [member-company proof](acceptance/MemberCompanyCatalogPersistence/README.md) reserves native builds and synthetic database execution for hosted Ubuntu runners.
+
+`Legacy.Maliev.AppHost` models the existing service topology. Keep local previews private and isolated from production services.
 
 The reproducible local resource and latency measurement command and the Razor Pages/jQuery-to-Blazor comparison are recorded in [the migration performance evidence](docs/blazor-migration-performance.md). These checks use loopback/Aspire only and provision no cloud resources.
 
 ## Migration status
 
-The standalone .NET 11 Blazor Web App/BFF foundation, Scalar/OpenAPI endpoint, health endpoints, resilient service-client boundary, and security architecture gates are active. All indexed public routes and authenticated Member GET routes are Blazor static SSR route owners; server-side write handlers remain isolated behind POST, authorization, antiforgery, and downstream ownership checks. The localized XML sitemap, consent-gated analytics bridge, and legacy URL aliases are covered by regression tests. Runtime integration and deployment readiness are tracked in [MALIEV Legacy Migration Project #2](https://github.com/orgs/MALIEV-Co-Ltd/projects/2).
+The .NET 11 candidate retains Scalar/OpenAPI, health endpoints, typed service clients, a localized XML sitemap and consent-gated analytics. The initial password route still uses a Razor Page with a Blazor content component. Verify public aliases, redirects, member challenges and writes individually against the original site. Track runtime validation in [#822](https://github.com/MALIEV-Co-Ltd/Legacy.Maliev.Web/issues/822), alias parity in [#824](https://github.com/MALIEV-Co-Ltd/Legacy.Maliev.Web/issues/824) and integration in [the migration project](https://github.com/orgs/MALIEV-Co-Ltd/projects/2).
 
-Production deployment is intentionally deferred for owner review in Aspire and explicit cutover approval. Live GTM/GA4/Ads/Search Console verification remains an external-console review item and is not inferred from local tests.
+Keep production deployment deferred for Aspire review and explicit approval. The [image publishing workflow](.github/workflows/publish-image.yml) can publish on a main push only when `LEGACY_DEPLOY_ENABLED` is true. Leave deployment disabled during qualification. A passing PR or packaged-image check grants no rollout approval. Live GTM, GA4, Ads and Search Console verification requires independent external-console evidence.
 
 ## Current shared dependency and private observation
 
-Web adopts Legacy.Maliev.ServiceDefaults at `c9f21151639f1911c780f2084dd2d757b4fb3e73` in the normal build, Dockerfile, current Web qualification consumers and joined Web graph. CompatibilityContracts remains `78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7`; dedicated historical producer proof graphs retain their own pins.
+| Consumer | ServiceDefaults commit | CompatibilityContracts commit |
+| --- | --- | --- |
+| Web build, Dockerfile, billing, shipping and member-company Web host | `abfd1a32cd6b4e96cd7657eb662d90f0d3dd9de0` | `fe17b8cea8ace3eef5434f8b29c9038f5c975613` |
+| Frozen [joined financial proof](tests/fx-joined/candidate-graph.json), Web host | `c9f21151639f1911c780f2084dd2d757b4fb3e73` | `78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7` |
 
-Actual Program registers `AddPrivateRequestObservation("web")`. GET `/web/liveness` and `/web/readiness` identify the serving host with an uncached process marker. The private `/internal/diagnostics/observability` probe requires the original connection peer to be loopback and exactly one valid nonce; forwarded headers cannot grant access. This source draft requires hosted consumer and joined validation before acceptance.
+The Web runtime revision retains the reviewed 173d632 graph with Microsoft.Bcl.Cryptography 10.0.16. Historical fixture runtimes use their own pinned preparation scripts. Keep the consumer and fixture graphs independent.
+
+`Program` registers `AddPrivateRequestObservation("web")`. GET `/web/liveness` and `/web/readiness` identify the serving host with an uncached process marker. The private `/internal/diagnostics/observability` probe requires the original connection peer to be loopback and exactly one valid nonce; forwarded headers cannot grant access. This source draft requires hosted consumer and joined validation before acceptance.
 
 ## Private Web console boundary
 
-Web selects the existing `PrivateFailureConsoleFormatter` from the selected
-shared producer `c9f21151639f1911c780f2084dd2d757b4fb3e73` after `AddServiceDefaults`. Only the built-in
+Web selects the existing `PrivateFailureConsoleFormatter` from the Web runtime
+revision in the table above after `AddServiceDefaults`. Only the built-in
 console logging provider is retained; raw OpenTelemetry log export is excluded.
 The shared metrics and tracing registrations and configured exporters remain
 unchanged. No other service's default logging provider is changed.
@@ -110,9 +127,10 @@ serialized console capture and drain the host before checking the selected
 private formatter's wire output and request correlation. Existing request observation continues
 to own handled-failure and bounded/resettable health records.
 
-The selected shared producer comes from PR #93. Its exact protected-main checks
-must be green before this Web follower is published. The Web consumer and
-dependency-pin proposal still requires its own reviewed exact-head
-Release, focused/full, formatting, security and coverage checks, followed by
-protected-main verification. Neither source #469 nor the
-separate diagnostic issue #466 is closed by source inspection or by this README.
+The original shared formatter came from PR #93. Preserve its protected-main
+verification and confirm each successor at the selected revision before publication.
+The Web consumer still requires a reviewed Release build, focused and full tests,
+formatting, security and coverage checks for the exact candidate, followed by
+protected-main verification. Preserve the historical disposition of [#469](https://github.com/MALIEV-Co-Ltd/Legacy.Maliev.Web/issues/469).
+The independent diagnostics requirements in [#466](https://github.com/MALIEV-Co-Ltd/Legacy.Maliev.Web/issues/466)
+still need their own runtime evidence.
