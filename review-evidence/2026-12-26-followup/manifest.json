@@ -1,0 +1,226 @@
+{
+  "registration": {
+    "localCandidate": "3a26dd7c9b7d9ad2393786ed2d2f36ad1defeefb",
+    "candidateTree": "f0603bc5a092e44c608c8ad52c4548fbcc81f5f7",
+    "testedAssemblySha256": "127430809666f2c2a5fc3bff5c1f16f6cc3cebff8184b3a19a38c41e626e492e",
+    "screenshots": [
+      {
+        "file": "signup-en-1440.jpg",
+        "width": 1440,
+        "height": 900,
+        "bytes": 100361,
+        "sha256": "ba37dc0d4fff4ab9ddcc4b3a5b63ca7f57e9a9ace0e660c0f5cb9de1edd88830"
+      },
+      {
+        "file": "signup-th-375.jpg",
+        "width": 375,
+        "height": 667,
+        "bytes": 25692,
+        "sha256": "bbdc9cdde071667eadabe16694dc6f549d66141f5ab19b21a4cf09fc734492e3"
+      }
+    ]
+  },
+  "account-setup": {
+    "localCandidate": "ffed3a2a7f3111043d9ceb65e950e58cbb9ddfb0",
+    "candidateTree": "92785a4929cbbfb284cb95d68c73e415066dbe29",
+    "testedAssemblySha256": "b8e8a228d0d27040a68ed4bd28cf83f38ee85143da861d24cfb9ca9e085ec7f9",
+    "screenshots": [
+      {
+        "file": "en-1440.jpg",
+        "width": 1440,
+        "height": 900,
+        "bytes": 86194,
+        "sha256": "2d87953aecb9fc7174d73d1a0ff1e9066dd589e376fcca9e72feb30b28f21412"
+      },
+      {
+        "file": "en-375.jpg",
+        "width": 375,
+        "height": 812,
+        "bytes": 35178,
+        "sha256": "021af27dc7288aa2de3e9e3462ff440f0f46e72b5bc2abd806774e7a042e620e"
+      },
+      {
+        "file": "th-1440.jpg",
+        "width": 1440,
+        "height": 900,
+        "bytes": 84546,
+        "sha256": "98ec700046e340213956dbbeead56aa055559aaba63be54b20af433539bf261f"
+      },
+      {
+        "file": "th-375.jpg",
+        "width": 375,
+        "height": 812,
+        "bytes": 34140,
+        "sha256": "cb47ee23c1f7ef09caa9ddd5298f4fd25601eecf1ab093fd79efd745cf46a7c1"
+      }
+    ]
+  },
+  "mobile": {
+    "localCandidate": "629b8af44e09c211ff5c55d26f6405029e6a7321",
+    "candidateTree": "f0ca8a1732cc36880c0cbd07db686850ef0a36d0",
+    "testedAssemblySha256": "1f1c18e48ecb61c95d722bab0a896e2b17b3e12b8f2f049cddbc8bf44df8a1e6",
+    "screenshots": [
+      {
+        "file": "th-320-design.jpg",
+        "width": 320,
+        "height": 900,
+        "bytes": 36360,
+        "sha256": "2310354b80e941d2d39614993ee308907fc5223dcb6ce35d77583316cf6f64cd"
+      },
+      {
+        "file": "th-320-cnc.jpg",
+        "width": 320,
+        "height": 900,
+        "bytes": 32772,
+        "sha256": "7d9e741740a962ec3020d402fbcffcbbea7ccfdcd7bc63531aa0d53c819277a5"
+      },
+      {
+        "file": "en-375-design.jpg",
+        "width": 375,
+        "height": 900,
+        "bytes": 36671,
+        "sha256": "4b6dd7e7e4aad2fd94d769d952075aba184f58c9d6a4d8479875f8db83b8da56"
+      },
+      {
+        "file": "en-375-cnc.jpg",
+        "width": 375,
+        "height": 900,
+        "bytes": 36553,
+        "sha256": "a7f7bfc888e1666e00c92b3c212e2bb5021e9493010445a1ceb737297803c44c"
+      }
+    ]
+  },
+  "fallback": {
+    "localCandidate": "887442abbbc0e59e3302280e473ed82c4c9cf396",
+    "candidateTree": "f3395b04882cea79542b1de7c179ee89eb46b827",
+    "testedAssemblySha256": "a736dd3ae36257f01efc304142f5d826992f78fcaad2df4b698eef8544b44e41",
+    "screenshots": [
+      {
+        "file": "3d-design-en-1440.jpg",
+        "width": 1440,
+        "height": 900,
+        "bytes": 98973,
+        "sha256": "a5ffb89f1dbcf50b139b9209a7b09e45dd9116f2782a4a3475ecb0d7e3efc17b"
+      },
+      {
+        "file": "3d-design-th-375.jpg",
+        "width": 375,
+        "height": 812,
+        "bytes": 43391,
+        "sha256": "5411ee36a329c6a367b9a4a7e70d80fdca937886c375003f513979e603b0e85f"
+      },
+      {
+        "file": "finishing-and-color-en-1440.jpg",
+        "width": 1440,
+        "height": 900,
+        "bytes": 77024,
+        "sha256": "0b24e8eab629500abdc23db313c34f1a439782d2b36b53bc46bbd1579c8bcf1e"
+      },
+      {
+        "file": "finishing-and-color-th-375.jpg",
+        "width": 375,
+        "height": 812,
+        "bytes": 39779,
+        "sha256": "c461053346626e6171169f62f90d0a1142e9fc7215666eec4e2828ce7559c499"
+      },
+      {
+        "file": "line-en-1440.jpg",
+        "width": 1440,
+        "height": 900,
+        "bytes": 87022,
+        "sha256": "d8eaddca832e5c5b0197125ae04748fc8d45301a1f0f9e044acbcb15b88e577b"
+      },
+      {
+        "file": "line-th-375.jpg",
+        "width": 375,
+        "height": 812,
+        "bytes": 45067,
+        "sha256": "373c3ed9257e453867b7e753a52cdbb35a62442b0799ede702cdd9572a556905"
+      },
+      {
+        "file": "low-volume-injection-molding-en-1440.jpg",
+        "width": 1440,
+        "height": 900,
+        "bytes": 104607,
+        "sha256": "c1b3aaea48fd1407e300497a6b9e0955ffff56b361dcb4b1dd5db7b4d0d6c99d"
+      },
+      {
+        "file": "low-volume-injection-molding-th-375.jpg",
+        "width": 375,
+        "height": 812,
+        "bytes": 44691,
+        "sha256": "86be098ea9249c08b4a97a06795e12b07757253ad0a4adf92e8a9deadd543cfd"
+      },
+      {
+        "file": "silicone-casting-en-1440.jpg",
+        "width": 1440,
+        "height": 900,
+        "bytes": 97717,
+        "sha256": "37dbef4d41cbf1dcd971aff50c44d31e7d975a9dc1a5638a69ccd901a96d870e"
+      },
+      {
+        "file": "silicone-casting-th-375.jpg",
+        "width": 375,
+        "height": 812,
+        "bytes": 43038,
+        "sha256": "42e26bb9d16cfd960d45616367604d9b2c4fea0cecd475c05cfb0fe6a9f63d17"
+      }
+    ]
+  },
+  "policy": {
+    "localCandidate": "de0080f19f1b076b4b029ba623a492370b60dea4",
+    "candidateTree": "c62deceb8b163f585ffe304d1e3614bb63272b4d",
+    "testedAssemblySha256": "c13824a74a1bfa73d7ee70216d2e72f8fab169e7b3629e439a37b215ab4e30ea",
+    "screenshots": [
+      {
+        "file": "no-weapons-default-390.jpg",
+        "width": 390,
+        "height": 900,
+        "bytes": 30290,
+        "sha256": "81c2bdf537319538c75e4bb16d30475d3cb0854632d24458d02b3221878ffe13"
+      },
+      {
+        "file": "no-weapons-en-1440.jpg",
+        "width": 1440,
+        "height": 900,
+        "bytes": 112250,
+        "sha256": "ad33a9322471359035d67bce13e038b37f1402d865537cbd33dbcd59dcdc59a7"
+      },
+      {
+        "file": "no-weapons-en-320.jpg",
+        "width": 320,
+        "height": 900,
+        "bytes": 25790,
+        "sha256": "93b8ec86ca62315d006557b4072a4ed7d2686d4ee6af82ce5c956850fb39ac11"
+      },
+      {
+        "file": "no-weapons-en-390.jpg",
+        "width": 390,
+        "height": 900,
+        "bytes": 28999,
+        "sha256": "45cf3339480fab76d656251038771d1ad59c368b63342212c0500e57df9305bb"
+      },
+      {
+        "file": "no-weapons-th-1440.jpg",
+        "width": 1440,
+        "height": 900,
+        "bytes": 105582,
+        "sha256": "8d0ec8f55591b0994bcc306cd3f5d40370654adf151ebd13a0fe54ecd1045862"
+      },
+      {
+        "file": "no-weapons-th-320.jpg",
+        "width": 320,
+        "height": 900,
+        "bytes": 27801,
+        "sha256": "ca3135bfe824b134b5d6c963898264a44993e1f4e53ce9f079a8424ef3d5a98a"
+      },
+      {
+        "file": "no-weapons-th-390.jpg",
+        "width": 390,
+        "height": 900,
+        "bytes": 30290,
+        "sha256": "81c2bdf537319538c75e4bb16d30475d3cb0854632d24458d02b3221878ffe13"
+      }
+    ]
+  }
+}
